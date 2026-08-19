@@ -1,0 +1,29 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IntelliJ / JetBrains
+.idea/
+shelf/
+.idea/workspace.xml
+httpRequests/
+queries/
+dataSources/
+dataSources.local.xml
+
+# macOS
+.DS_Store
+
+# Local documentation
+repo-buddy-before-after-guide.txt
+backend/notes
+backend/requirements
