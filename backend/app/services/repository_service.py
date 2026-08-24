@@ -1,5 +1,6 @@
 from typing import Sequence
 
+import httpx
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -13,11 +14,27 @@ class RepositoryService:
     def __init__(self, db: Session):
         self.db = db
 
-    async def create_repository(self,owner: str,name: str,user: User) -> Repository:
+    async def create_repository(
+            self,
+            owner: str,
+            name: str,
+            user: User
+    ) -> Repository:
         repo_repository = RepositoryRepository(self.db)
         client = GitHubClient(token=None)
 
-        gh_data = await client.get_repository(owner, name)
+        try:
+            gh_data = await client.get_repository(owner, name)
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 404:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Repository not found on GitHub"
+                )
+            raise HTTPException(
+                status_code=502,
+                detail="GitHub request failed"
+            )
 
         existing = repo_repository.find_by_github_id(
             gh_data["id"]
@@ -39,7 +56,11 @@ class RepositoryService:
 
         return repo_repository.save(repository)
 
-    def get_repository(self,github_repo_id: int, user: User,) -> Repository:
+    def get_repository(
+            self,
+            github_repo_id: int,
+            user: User,
+    ) -> Repository:
         repo_repository = RepositoryRepository(self.db)
         repository = repo_repository.find_by_github_id(github_repo_id)
 
@@ -51,16 +72,20 @@ class RepositoryService:
 
         return repository
 
-    def get_all_repositories(self,user_id: int) -> Sequence[Repository]:
-
+    def get_all_repositories(
+            self,
+            user_id: int
+    ) -> Sequence[Repository]:
         repo_repository = RepositoryRepository(self.db)
 
         return repo_repository.find_all_by_user(user_id)
 
-    def delete_repository(self, github_repo_id, user: User) -> None:
-
+    def delete_repository(
+            self,
+            github_repo_id: int,
+            user: User
+    ) -> None:
         repo_repository = RepositoryRepository(self.db)
-
         repository = repo_repository.find_by_github_id(github_repo_id)
 
         if repository is None or repository.user_id != user.id:
@@ -70,5 +95,3 @@ class RepositoryService:
             )
 
         repo_repository.delete(repository)
-
-
