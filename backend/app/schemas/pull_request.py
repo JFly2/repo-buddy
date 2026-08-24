@@ -11,6 +11,6 @@ class PullRequestResponse(BaseModel):
     base_branch: str
     head_branch: str
     state: str
-    github_url: str
+    diff: str | None
 
     model_config = {"from_attributes": True}

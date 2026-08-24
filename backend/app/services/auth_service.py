@@ -1,59 +1,74 @@
 from fastapi import HTTPException, status
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models.user import User
-from app.repositories import user_repository
-from app.repositories.user_repository import find_by_email, find_by_username
+from app.models import User
 from app.schemas.user import UserCreate, UserLogin
+from app.repositories.user_repository import UserRepository
 from app.security.jwt import create_access_token
 from app.security.passwords import hash_password, verify_password
 
 
-def register_user(user_data: UserCreate, db: Session) -> User | None:
+class AuthService:
 
-    existing_email = find_by_email(user_data.email, db)
-    existing_username = find_by_username(user_data.username, db)
+    def __init__(self, db: Session):
+        self.db = db
 
-    if existing_email:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered"
+
+    def register_user(self, request: UserCreate) -> User:
+        user_repo = UserRepository(self.db)
+
+        existing_email = user_repo.find_by_email(request.email)
+        existing_username = user_repo.find_by_username(request.username)
+
+        if existing_email:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email or username already exists"
+            )
+
+        if existing_username:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email or username already exists"
+            )
+
+        hashed_password = hash_password(request.password)
+
+        user = User (
+            email = request.email,
+            username = request.username,
+            hashed_password = hashed_password
         )
 
-    if existing_username:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Username already taken"
-        )
+        user_repo.save(user)
 
-    user = User(
-        email=user_data.email,
-        username=user_data.username,
-        hashed_password=hash_password(user_data.password)
-    )
+        return user
 
-    user_repository.save(user, db)
+    def login_user(self, login_response: UserLogin) -> dict:
+        user_repo = UserRepository(self.db)
 
-    return user
+        existing_user = user_repo.find_by_email(login_response.email)
 
-def login_user(user_data: UserLogin, db: Session) -> str:
-    existing_user = user_repository.find_by_email(user_data.email, db)
+        if existing_user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Email does not exist"
+            )
 
-    if existing_user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
+        if not verify_password(login_response.password, existing_user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+
+        jwt_token = create_access_token(existing_user.id)
+
+        return jwt_token
 
 
-    if not verify_password(user_data.password, existing_user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password"
-        )
 
-    return create_access_token(existing_user.id)
+
+
 
 
 

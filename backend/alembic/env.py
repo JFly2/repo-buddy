@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database import Base
-from app.models import Finding, PullRequest, Repository, Review, User
+from app.models import  Repository, User
 from app.config import settings
 
 # this is the Alembic Config object, which provides

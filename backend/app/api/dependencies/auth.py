@@ -4,7 +4,7 @@ from jwt.exceptions import InvalidTokenError
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
-from app.repositories import user_repository
+from app.repositories.user_repository import UserRepository
 
 from app.security.jwt import decode_access_token
 
@@ -31,7 +31,9 @@ def get_current_user(token: str = Depends(oauth2_scheme),
         if user_id is None:
             raise credentials_exception
 
-        user = user_repository.find_by_id(user_id, db)
+        user_repo = UserRepository(db)
+
+        user = user_repo.find_by_id(user_id)
 
         if user is None:
             raise credentials_exception

@@ -1,18 +1,37 @@
-import hashlib
-import hmac
+import hashlib, hmac
+from app.config import settings
 
+def verify_github_signature(body: bytes, signature_headers: str | None) -> bool:
 
-def verify_github_signature(body: bytes, signature: str | None, secret: str | None) -> bool:
-    # Allow local development before a webhook secret is configured.
-    if not secret:
-        return True
-    if not signature:
+    if signature_headers is None:
         return False
 
-    expected = "sha256=" + hmac.new(
-        secret.encode("utf-8"),
-        body,
-        hashlib.sha256,
+    secret = settings.GITHUB_WEBHOOK_SECRET
+
+    if secret is None:
+        return False
+
+    secret_key = secret.encode()
+
+    signature = "sha256=" + hmac.new(
+       secret_key,
+       body,
+       hashlib.sha256
     ).hexdigest()
 
-    return hmac.compare_digest(expected, signature)
+    is_valid = hmac.compare_digest(signature, signature_headers)
+
+    return is_valid
+
+
+
+
+
+
+
+
+
+
+
+
+

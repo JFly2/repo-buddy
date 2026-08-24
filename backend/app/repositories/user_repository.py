@@ -1,22 +1,31 @@
-from sqlalchemy import select
+
 from sqlalchemy.orm import Session
+from sqlalchemy import select
+from app.models import User
 
-from app.models.user import User
+class UserRepository:
 
+    def __init__(self, db: Session):
+        self.db=db
 
-def find_by_email(email: str, db: Session) -> User | None:
-    query = select(User).where(User.email == email)
-    return db.scalar(query)
+    def find_by_email(self, email) -> User | None:
+        return self.db.scalar(
+            select(User).where(User.email == email)
+        )
 
-def find_by_id(user_id: int, db: Session) -> User | None:
-    return db.get(User, user_id)
+    def find_by_username(self, username) -> User | None:
+        return self.db.scalar(
+            select(User).where(User.username == username)
+        )
 
-def find_by_username(username: str, db: Session) -> User | None:
-    query = select(User).where(User.username == username)
-    return db.scalar(query)
+    def find_by_id(self, id) -> User | None:
+        return self.db.scalar(
+            select(User).where(User.id == id)
+        )
 
-def save(user: User, db: Session) -> User:
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+    def save(self, user: User) -> User:
+        self.db.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+
+        return user

@@ -23,7 +23,8 @@ dataSources.local.xml
 # macOS
 .DS_Store
 
-# Local documentation
-repo-buddy-before-after-guide.txt
-backend/notes
+
 backend/requirements
+backend.iml
+backend/check_settings.py
+backend/notes

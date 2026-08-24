@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+
+from pydantic import BaseModel,Field
 
 
 class FindingResponse(BaseModel):
@@ -20,6 +21,6 @@ class ReviewResponse(BaseModel):
     status: str
     summary: str | None
     model_name: str | None
-    findings: list[FindingResponse] = []
+    findings: list[FindingResponse] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
