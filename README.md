@@ -56,6 +56,20 @@ Repo Buddy Dashboard
 
 Repo Buddy reviews pull requests when they are opened, reopened, or updated with new commits. Each review is associated with the pull request's current head SHA. If that SHA has already been reviewed, Repo Buddy reuses the existing review instead of making another AI request or posting duplicate feedback.
 
+## Screenshots
+
+### Dashboard
+
+![Repo Buddy Dashboard](screenshots/dashboard.png)
+
+### Pull Request Review
+
+![Repo Buddy Review](screenshots/review.png)
+
+### Authentication
+
+![Repo Buddy Login](screenshots/sign-up.png)
+
 ## Project Structure
 
 ```text
